@@ -1,0 +1,125 @@
+<html>
+  <head>
+    <title>Buat Laporan Warga</title>
+    <style>
+      body {
+        background: linear-gradient(135deg, #3498db 50%, #e74c3c 100%);
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Segoe UI', Arial, sans-serif;
+      }
+      .form-container {
+        background: rgba(255,255,255,0.95);
+        padding: 40px 32px;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        max-width: 400px;
+        width: 100%;
+      }
+      h2 {
+        color: #3498db;
+        margin-bottom: 18px;
+        text-align: center;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #e74c3c;
+        font-weight: bold;
+      }
+      input, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 1em;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        font-size: 1em;
+        color: #fff;
+        background: linear-gradient(90deg, #3498db 60%, #e74c3c 100%);
+        border: none;
+        border-radius: 30px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        background: linear-gradient(90deg, #e74c3c 60%, #3498db 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="form-container">
+      <h2>Buat Laporan Warga</h2>
+      <div id="notifTindak" style="display:none;color:#e74c3c;margin-bottom:10px;font-weight:bold;text-align:center;">Laporan Anda sudah ditindaklanjuti oleh admin!</div>
+      <form id="laporanForm">
+        <label for="nama">Nama Warga</label>
+        <input type="text" id="nama" name="nama" required>
+        <label for="laporan">Isi Laporan</label>
+        <textarea id="laporan" name="laporan" rows="5" required></textarea>
+        <button type="submit">Kirim Laporan</button>
+      </form>
+      <div id="notif" style="display:none;color:#3498db;margin-top:10px;font-weight:bold;text-align:center;">Laporan berhasil dikirim!</div>
+      <!-- ...existing code... -->
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          // Notifikasi tindaklanjut
+          if(localStorage.getItem('loginRole')==='warga') {
+            var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+            var username = localStorage.getItem('username') || '';
+            var adaTindak = semua.some(function(lap){
+              return lap.status==='ditindaklanjuti' && lap.nama.trim().toLowerCase()===username.trim().toLowerCase();
+            });
+            if(adaTindak) {
+              document.getElementById('notifTindak').style.display = 'block';
+            }
+          }
+          document.getElementById('laporanForm').onsubmit = function(e) {
+            e.preventDefault();
+            var nama = document.getElementById('nama').value.trim();
+            var isi = document.getElementById('laporan').value.trim();
+            if(nama && isi) {
+              var waktu = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+              var laporan = {nama:nama, isi:isi, waktu:waktu};
+              var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+              semua.push(laporan);
+              localStorage.setItem('laporanWarga', JSON.stringify(semua));
+              document.getElementById('notif').style.display = 'block';
+              document.getElementById('laporanForm').reset();
+              setTimeout(function(){ window.location.href='index.html'; }, 1200);
+            }
+          }
+        });
+      </script>
+      <button class="back-btn" onclick="window.location.href='index.html'">&#8592; Kembali ke Beranda</button>
+    </div>
+    <style>
+      .back-btn {
+        margin-top: 18px;
+        padding: 12px 32px;
+        font-size: 1em;
+        color: #fff;
+        background: linear-gradient(90deg, #3498db 60%, #e74c3c 100%);
+        border: none;
+        border-radius: 30px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .back-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        background: linear-gradient(90deg, #e74c3c 60%, #3498db 100%);
+      }
+    </style>
+  </body>
+</html>

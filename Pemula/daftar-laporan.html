@@ -1,0 +1,214 @@
+<html>
+  <head>
+    <title>Daftar Laporan Warga</title>
+    <style>
+      body {
+        background: linear-gradient(135deg, #e74c3c 50%, #3498db 100%);
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Segoe UI', Arial, sans-serif;
+      }
+      .list-container {
+        background: rgba(255,255,255,0.95);
+        padding: 40px 32px;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        max-width: 500px;
+        width: 100%;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      h2 {
+        color: #e74c3c;
+        margin-bottom: 18px;
+        text-align: center;
+      }
+      .laporan {
+        background: #f2f2f2;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      }
+      .laporan.ditindaklanjuti {
+        background: #d4edda;
+        border-left: 5px solid #28a745;
+      }
+      .laporan .nama {
+        color: #3498db;
+        font-weight: bold;
+        margin-bottom: 6px;
+      }
+      .laporan .isi {
+        color: #222;
+      }
+      .detail-btn, .edit-btn {
+        margin-top: 10px;
+        padding: 8px 18px;
+        font-size: 0.95em;
+        color: #fff;
+        background: linear-gradient(90deg, #3498db 60%, #e74c3c 100%);
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .detail-btn:hover, .edit-btn:hover {
+        background: linear-gradient(90deg, #e74c3c 60%, #3498db 100%);
+      }
+      .edit-btn {
+        margin-left: 8px;
+      }
+      .modal-btn {
+        display:block;
+        width:100%;
+        margin:10px 0;
+        padding:12px 0;
+        font-size:1em;
+        color:#fff;
+        background:linear-gradient(90deg,#3498db 60%,#e74c3c 100%);
+        border:none;
+        border-radius:20px;
+        box-shadow:0 2px 8px rgba(0,0,0,0.12);
+        cursor:pointer;
+        transition:background 0.2s;
+      }
+      .modal-btn:hover {
+        background:linear-gradient(90deg,#e74c3c 60%,#3498db 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="list-container">
+      <h2>Daftar Laporan Warga</h2>
+      <div id="summaryGift" style="color:#3498db;font-size:1.1em;margin-bottom:18px;text-align:center;"></div>
+      <div id="daftarLaporan"></div>
+      <!-- ...existing code... -->
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          if(localStorage.getItem('loginRole')!=='admin') {
+            window.location.href = 'index.html';
+          }
+          var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+          // Ubah status semua laporan menjadi 'dibaca' jika belum ditindaklanjuti
+          semua.forEach(function(lap){
+            if(lap.status !== 'ditindaklanjuti') {
+              lap.status = 'dibaca';
+            }
+          });
+          localStorage.setItem('laporanWarga', JSON.stringify(semua));
+          var totalGift = semua.filter(function(lap){ return lap.gift; }).length;
+          document.getElementById('summaryGift').textContent = 'Total gift diberikan: ' + totalGift;
+          var daftar = document.getElementById('daftarLaporan');
+          if(semua.length === 0) {
+            daftar.innerHTML = '<div style="color:#e74c3c;text-align:center;margin:30px 0;">Belum ada laporan warga.</div>';
+          } else {
+            semua.forEach(function(lap, idx){
+              var el = document.createElement('div');
+              el.className = 'laporan' + (lap.status === 'ditindaklanjuti' ? ' ditindaklanjuti' : '');
+              el.innerHTML = '<div class="nama">'+lap.nama+'</div>'+
+                '<div class="isi">'+(localStorage.getItem('loginRole')==='admin' ? lap.isi : lap.isi.substring(0, 30)+(lap.isi.length>30?'...':''))+'</div>'+
+                (lap.waktu ? '<div style="color:#888;font-size:0.95em;margin-bottom:8px;">'+lap.waktu+'</div>' : '')+
+                (localStorage.getItem('loginRole')==='admin' ? '<button class="detail-btn" onclick="window.location.href=\'detail-laporan.html?idx='+idx+'\'">Lihat Detail</button><button class="edit-btn" onclick="showEditMenu('+idx+')">Edit</button>' : '');
+              daftar.appendChild(el);
+            });
+          }
+          window.showEditMenu = function(idx) {
+            editIdx = idx;
+            document.getElementById('editModal').style.display = 'flex';
+          }
+          window.tutupModal = function() {
+            document.getElementById('editModal').style.display = 'none';
+            editIdx = null;
+          }
+          window.editLaporan = function() {
+            var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+            var lap = semua[editIdx];
+            var isiBaru = prompt('Ubah isi laporan:', lap.isi);
+            if(isiBaru!==null && isiBaru.trim()!=='') {
+              lap.isi = isiBaru.trim();
+              semua[editIdx] = lap;
+              localStorage.setItem('laporanWarga', JSON.stringify(semua));
+              window.location.reload();
+            }
+            tutupModal();
+          }
+          window.hapusLaporan = function() {
+            var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+            if(confirm('Yakin ingin menghapus laporan ini?')) {
+              semua.splice(editIdx,1);
+              localStorage.setItem('laporanWarga', JSON.stringify(semua));
+              window.location.reload();
+            }
+            tutupModal();
+          }
+          var editIdx = null;
+        });
+      </script>
+      <button class="back-btn" onclick="window.location.href='index.html'">&#8592; Kembali ke Beranda</button>
+      <div id="editModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);justify-content:center;align-items:center;z-index:99;">
+        <div style="background:#fff;padding:32px 24px;border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,0.18);min-width:280px;text-align:center;">
+          <h3 style="color:#e74c3c;margin-bottom:18px;">Pilih Aksi Edit</h3>
+          <button class="modal-btn" onclick="editLaporan()">Ubah Isi Laporan</button>
+          <button class="modal-btn" onclick="hapusLaporan()">Hapus Laporan</button>
+          <button class="modal-btn" onclick="tutupModal()">Batal</button>
+        </div>
+      </div>
+      <script>
+        var editIdx = null;
+        function showEditMenu(idx) {
+          editIdx = idx;
+          document.getElementById('editModal').style.display = 'flex';
+        }
+        function tutupModal() {
+          document.getElementById('editModal').style.display = 'none';
+          editIdx = null;
+        }
+        function editLaporan() {
+          var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+          var lap = semua[editIdx];
+          var isiBaru = prompt('Ubah isi laporan:', lap.isi);
+          if(isiBaru!==null && isiBaru.trim()!=='') {
+            lap.isi = isiBaru.trim();
+            semua[editIdx] = lap;
+            localStorage.setItem('laporanWarga', JSON.stringify(semua));
+            window.location.reload();
+          }
+          tutupModal();
+        }
+        function hapusLaporan() {
+          var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+          if(confirm('Yakin ingin menghapus laporan ini?')) {
+            semua.splice(editIdx,1);
+            localStorage.setItem('laporanWarga', JSON.stringify(semua));
+            window.location.reload();
+          }
+          tutupModal();
+        }
+      </script>
+    </div>
+    <style>
+      .back-btn {
+        margin-top: 50px;
+        padding: 12px 32px;
+        font-size: 1em;
+        color: #fff;
+        background: linear-gradient(90deg, #e74c3c 60%, #3498db 100%);
+        border: none;
+        border-radius: 30px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .back-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        background: linear-gradient(90deg, #3498db 60%, #e74c3c 100%);
+      }
+    </style>
+  </body>
+</html>

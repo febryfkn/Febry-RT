@@ -1,0 +1,152 @@
+<html>
+  <head>
+    <title>Detail Laporan Warga</title>
+    <style>
+      body {
+        background: linear-gradient(135deg, #3498db 50%, #e74c3c 100%);
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Segoe UI', Arial, sans-serif;
+      }
+      .detail-container {
+        background: rgba(255,255,255,0.95);
+        padding: 40px 32px;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        max-width: 400px;
+        width: 100%;
+        max-height: 80vh;
+        overflow-y: auto;
+        text-align: center;
+      }
+      h2 {
+        color: #3498db;
+        margin-bottom: 18px;
+      }
+      .nama {
+        color: #e74c3c;
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+      .isi {
+        color: #222;
+        margin-bottom: 24px;
+      }
+      .back-btn {
+        margin-top: 10px;
+        padding: 10px 28px;
+        font-size: 1em;
+        color: #fff;
+        background: linear-gradient(90deg, #3498db 60%, #e74c3c 100%);
+        border: none;
+        border-radius: 30px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .back-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        background: linear-gradient(90deg, #e74c3c 60%, #3498db 100%);
+      }
+      .tindak-btn {
+        margin-top: 10px;
+        padding: 10px 28px;
+        font-size: 1em;
+        color: #fff;
+        background: #2ecc71;
+        border: none;
+        border-radius: 30px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: none;
+      }
+      .tindak-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        background: #27ae60;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      if(localStorage.getItem('loginRole')!=='admin') {
+        window.location.href = 'index.html';
+      }
+    </script>
+    <div class="detail-container">
+      <h2>Detail Laporan</h2>
+      <div class="nama" id="namaDetail"></div>
+      <div class="isi" id="isiDetail"></div>
+      <div id="waktuDetail" style="color:#888;font-size:1em;margin:12px 0;"></div>
+      <div id="giftDetail" style="color:#3498db;font-style:italic;margin:12px 0;"></div>
+      <div id="uploadFoto" style="display:none;margin:12px 0;">
+        <label style="color:#e74c3c;font-weight:bold;">Kirim Foto Balasan:</label>
+        <input type="file" id="fotoInput" accept="image/*" style="margin:8px 0;">
+        <button onclick="kirimFoto()" style="padding:8px 16px;font-size:0.9em;color:#fff;background:#2ecc71;border:none;border-radius:20px;cursor:pointer;">Kirim Foto</button>
+      </div>
+      <div id="fotoDisplay" style="margin:12px 0;"></div>
+      <button class="back-btn" onclick="window.location.href='daftar-laporan.html'">Kembali ke Daftar</button>
+      <button class="tindak-btn" onclick="tindaklanjutiLaporan()" style="display:none;margin-top:10px;">Tindaklanjuti</button>
+      <!-- ...existing code... -->
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          function getQueryIdx() {
+            var s = window.location.search;
+            var idx = 0;
+            if(s && s.indexOf('idx=')!==-1) {
+              idx = parseInt(s.split('idx=')[1])||0;
+            }
+            return idx;
+          }
+          var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+          var idx = getQueryIdx();
+          if(semua[idx]) {
+            document.getElementById('namaDetail').textContent = semua[idx].nama;
+            document.getElementById('isiDetail').textContent = semua[idx].isi;
+            document.getElementById('waktuDetail').textContent = semua[idx].waktu ? 'Waktu laporan: ' + semua[idx].waktu : '';
+            document.getElementById('giftDetail').textContent = semua[idx].gift ? 'Gift dari warga: ' + semua[idx].gift : '';
+            if(semua[idx].gift) {
+              document.getElementById('uploadFoto').style.display = 'block';
+            }
+            if(semua[idx].foto) {
+              document.getElementById('fotoDisplay').innerHTML = '<img src="' + semua[idx].foto + '" style="max-width:100%;border-radius:8px;margin-top:10px;">';
+            }
+            if(localStorage.getItem('loginRole')==='admin') {
+              document.querySelector('.tindak-btn').style.display = 'inline-block';
+            }
+          } else {
+            document.getElementById('namaDetail').textContent = '-';
+            document.getElementById('isiDetail').textContent = 'Laporan tidak ditemukan.';
+            document.getElementById('waktuDetail').textContent = '';
+          }
+          window.tindaklanjutiLaporan = function() {
+            semua[idx].status = 'ditindaklanjuti';
+            localStorage.setItem('laporanWarga', JSON.stringify(semua));
+            alert('Laporan sudah ditindaklanjuti!');
+            window.location.href = 'daftar-laporan.html';
+          }
+          window.kirimFoto = function() {
+            var file = document.getElementById('fotoInput').files[0];
+            if(file) {
+              var reader = new FileReader();
+              reader.onload = function(e) {
+                semua[idx].foto = e.target.result;
+                localStorage.setItem('laporanWarga', JSON.stringify(semua));
+                alert('Foto berhasil dikirim!');
+                document.getElementById('fotoDisplay').innerHTML = '<img src="' + e.target.result + '" style="max-width:100%;border-radius:8px;margin-top:10px;">';
+              };
+              reader.readAsDataURL(file);
+            } else {
+              alert('Pilih foto dulu!');
+            }
+          }
+        });
+      </script>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,275 @@
+<html>
+<head>
+  <title>Laporan Warga ke Pak RT</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #e0eafc 0%, #3498db 60%, #e74c3c 100%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+    }
+    .main-header {
+      width: 100%;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(52,152,219,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.3em;
+      font-weight: 600;
+      color: #3498db;
+    }
+    .logout-btn {
+      background: linear-gradient(90deg,#e74c3c 60%,#3498db 100%);
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 10px 28px;
+      font-size: 1em;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(52,152,219,0.12);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .logout-btn:hover {
+      background: linear-gradient(90deg,#3498db 60%,#e74c3c 100%);
+      transform: scale(1.05);
+    }
+    .main-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 0;
+    }
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(52,152,219,0.12);
+      padding: 48px 40px 32px 40px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+    .card h1 {
+      color: #3498db;
+      font-size: 2.2em;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+    .desc {
+      color: #444;
+      font-size: 1.1em;
+      margin-bottom: 32px;
+    }
+    .nav-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: center;
+    }
+    .main-btn {
+      padding: 15px 32px;
+      font-size: 1.1em;
+      color: #fff;
+      background: linear-gradient(90deg, #3498db 60%, #e74c3c 100%);
+      border: none;
+      border-radius: 30px;
+      box-shadow: 0 4px 16px rgba(52,152,219,0.15);
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .main-btn:hover {
+      background: linear-gradient(90deg, #e74c3c 60%, #3498db 100%);
+      transform: scale(1.06);
+    }
+    .gift-btn {
+      padding: 6px 16px;
+      font-size: 0.9em;
+      color: #fff;
+      background: linear-gradient(90deg, #2ecc71 60%, #27ae60 100%);
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .gift-btn:hover {
+      background: linear-gradient(90deg, #27ae60 60%, #2ecc71 100%);
+    }
+    .main-footer {
+      width: 100%;
+      background: #fff;
+      box-shadow: 0 -2px 12px rgba(52,152,219,0.08);
+      text-align: center;
+      padding: 18px 0;
+      font-size: 1em;
+      color: #888;
+      letter-spacing: 0.5px;
+    }
+    @media (max-width: 600px) {
+      .main-header, .main-footer {
+        padding: 0 12px;
+      }
+      .card {
+        padding: 24px 8px 18px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <div class="logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#3498db"/><path d="M7 12h10M12 7v10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Laporan Warga</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </header>
+  <main class="main-content">
+    <div class="card">
+      <h1>Layanan Laporan Warga ke Pak RT</h1>
+      <p class="desc">Laporkan permasalahan, saran, atau aspirasi Anda kepada Pak RT secara online. Data Anda aman dan hanya admin yang dapat menindaklanjuti laporan.</p>
+      <div class="nav-btns" id="navBtns">
+        <!-- Buttons will be added via script -->
+      </div>
+    </div>
+  </main>
+  <footer class="main-footer">
+    <span>&copy; 2026 Sistem Laporan Warga - Powered by GitHub Copilot</span>
+  </footer>
+  <script>
+    window.logout = function() {
+      alert('Logout diklik');
+      localStorage.removeItem('loginRole');
+      localStorage.removeItem('username');
+      window.location.href = 'login.html';
+    }
+    window.showHistory = function() {
+      var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+      var username = localStorage.getItem('username') || '';
+      var history = semua.filter(function(lap){
+        return lap.nama.trim().toLowerCase()===username.trim().toLowerCase();
+      });
+      var isiList = history.length > 0 ? history.map(function(lap, idx){
+        var statusText = lap.status==='ditindaklanjuti' ? '<span style="color:#2ecc71;font-weight:bold;">Sudah ditindaklanjuti admin</span>' : lap.status==='dibaca' ? '<span style="color:#f39c12;font-weight:bold;">Sudah dibaca admin</span>' : '<span style="color:#e74c3c;">Belum dibaca admin</span>';
+        var giftBtn = lap.status==='ditindaklanjuti' && !lap.gift ? '<br><button class="gift-btn" onclick="beriGift('+idx+')">Berikan Gift ke Pak RT</button>' : '';
+        var giftDisplay = lap.gift ? '<br><span style="color:#3498db;font-style:italic;">Gift: '+lap.gift+'</span>' : '';
+        return '<div style="margin-bottom:16px;padding:12px;border-radius:12px;background:#f2f2f2;box-shadow:0 2px 8px rgba(0,0,0,0.08);">'+
+          '<b>'+lap.isi+'</b><br>'+ (lap.waktu ? '<span style="color:#888;">'+lap.waktu+'</span><br>' : '') + statusText + giftBtn + giftDisplay +
+          (lap.foto ? '<br><img src="' + lap.foto + '" style="max-width:300px;border-radius:8px;margin-top:10px;">' : '') +
+          '</div>';
+      }).join('') : '<div style="color:#e74c3c;text-align:center;">Belum ada laporan Anda.</div>';
+      var popup = document.createElement('div');
+      popup.innerHTML = '<div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:999;display:flex;justify-content:center;align-items:center;">'+
+        '<div style="background:#fff;padding:32px 24px;border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,0.18);min-width:320px;max-width:90vw;text-align:left;max-height:80vh;overflow-y:auto;">'+
+        '<h3 style="color:#3498db;margin-bottom:18px;text-align:center;">History Laporan Anda</h3>'+isiList+'<br><button onclick="this.parentElement.parentElement.remove()" style="padding:10px 28px;font-size:1em;color:#fff;background:linear-gradient(90deg,#3498db 60%,#e74c3c 100%);border:none;border-radius:30px;box-shadow:0 4px 16px rgba(0,0,0,0.15);cursor:pointer;">Tutup</button>'+
+        '</div></div>';
+      document.body.appendChild(popup);
+    }
+    window.beriGift = function(idx) {
+      var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+      var username = localStorage.getItem('username') || '';
+      var history = semua.filter(function(lap){
+        return lap.nama.trim().toLowerCase()===username.trim().toLowerCase();
+      });
+      var lap = history[idx];
+      if (!lap) return;
+      var pesan = prompt('Tulis pesan gift untuk Pak RT:');
+      if (pesan && pesan.trim()) {
+        lap.gift = pesan.trim();
+        localStorage.setItem('laporanWarga', JSON.stringify(semua));
+        alert('Terima kasih! Gift Anda telah dikirim ke Pak RT.');
+        showHistory(); // refresh popup
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('loginRole:', localStorage.getItem('loginRole'));
+      if(!localStorage.getItem('loginRole')) {
+        window.location.href = 'login.html';
+      }
+      var navBtns = document.getElementById('navBtns');
+      console.log('navBtns:', navBtns);
+      var role = localStorage.getItem('loginRole');
+      if(role === 'warga') {
+        navBtns.innerHTML = '<button class="main-btn" onclick="window.location.href=\'form-laporan.html\'">Buat Laporan Baru</button><button class="main-btn" onclick="showHistory()">History Laporan Saya</button>';
+      } else if(role === 'admin') {
+        navBtns.innerHTML = '<button class="main-btn" onclick="window.location.href=\'daftar-laporan.html\'">Lihat Daftar Laporan</button>';
+      }
+      console.log('tombol di-set');
+      // Notifikasi popup untuk warga setelah login
+      if(localStorage.getItem('loginRole')==='warga') {
+        var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+        var username = localStorage.getItem('username') || '';
+        var tindak = semua.filter(function(lap){
+          return lap.status==='ditindaklanjuti' && lap.nama.trim().toLowerCase()===username.trim().toLowerCase();
+        });
+        if(tindak.length > 0) {
+          var isiList = tindak.map(function(lap){ return '- "'+lap.isi+'"'; }).join('<br>');
+          setTimeout(function(){
+            var popup = document.createElement('div');
+            popup.innerHTML = '<div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:999;display:flex;justify-content:center;align-items:center;">'+
+              '<div style="background:#fff;padding:32px 24px;border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,0.18);min-width:280px;text-align:center;">'+
+              '<h3 style="color:#e74c3c;margin-bottom:18px;">Laporan Anda sudah ditindaklanjuti admin!</h3>'+isiList+'<br><br>'+
+              '<button onclick="this.parentElement.parentElement.remove()" style="padding:10px 28px;font-size:1em;color:#fff;background:linear-gradient(90deg,#3498db 60%,#e74c3c 100%);border:none;border-radius:30px;box-shadow:0 4px 16px rgba(0,0,0,0.15);cursor:pointer;">Tutup</button>'+
+              '</div></div>';
+            document.body.appendChild(popup);
+          }, 500);
+        }
+      }
+      window.logout = function() {
+        localStorage.removeItem('loginRole');
+        localStorage.removeItem('username');
+        window.location.href = 'login.html';
+      }
+      window.showHistory = function() {
+        var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+        var username = localStorage.getItem('username') || '';
+        var history = semua.filter(function(lap){
+          return lap.nama.trim().toLowerCase()===username.trim().toLowerCase();
+        });
+        var isiList = history.length > 0 ? history.map(function(lap, idx){
+          var statusText = lap.status==='ditindaklanjuti' ? '<span style="color:#2ecc71;font-weight:bold;">Sudah ditindaklanjuti admin</span>' : lap.status==='dibaca' ? '<span style="color:#f39c12;font-weight:bold;">Sudah dibaca admin</span>' : '<span style="color:#e74c3c;">Belum dibaca admin</span>';
+          var giftBtn = lap.status==='ditindaklanjuti' && !lap.gift ? '<br><button class="gift-btn" onclick="beriGift('+idx+')">Berikan Gift ke Pak RT</button>' : '';
+          var giftDisplay = lap.gift ? '<br><span style="color:#3498db;font-style:italic;">Gift: '+lap.gift+'</span>' : '';
+          return '<div style="margin-bottom:16px;padding:12px;border-radius:12px;background:#f2f2f2;box-shadow:0 2px 8px rgba(0,0,0,0.08);">'+
+            '<b>'+lap.isi+'</b><br>'+ (lap.waktu ? '<span style="color:#888;">'+lap.waktu+'</span><br>' : '') + statusText + giftBtn + giftDisplay +
+            (lap.foto ? '<br><img src="' + lap.foto + '" style="max-width:300px;border-radius:8px;margin-top:10px;">' : '') +
+            '</div>';
+        }).join('') : '<div style="color:#e74c3c;text-align:center;">Belum ada laporan Anda.</div>';
+        var popup = document.createElement('div');
+        popup.innerHTML = '<div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:999;display:flex;justify-content:center;align-items:center;">'+
+          '<div style="background:#fff;padding:32px 24px;border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,0.18);min-width:320px;max-width:90vw;text-align:left;max-height:80vh;overflow-y:auto;">'+
+          '<h3 style="color:#3498db;margin-bottom:18px;text-align:center;">History Laporan Anda</h3>'+isiList+'<br><button onclick="this.parentElement.parentElement.remove()" style="padding:10px 28px;font-size:1em;color:#fff;background:linear-gradient(90deg,#3498db 60%,#e74c3c 100%);border:none;border-radius:30px;box-shadow:0 4px 16px rgba(0,0,0,0.15);cursor:pointer;">Tutup</button>'+
+          '</div></div>';
+        document.body.appendChild(popup);
+      }
+      window.beriGift = function(idx) {
+        var semua = JSON.parse(localStorage.getItem('laporanWarga')||'[]');
+        var username = localStorage.getItem('username') || '';
+        var history = semua.filter(function(lap){
+          return lap.nama.trim().toLowerCase()===username.trim().toLowerCase();
+        });
+        var lap = history[idx];
+        if (!lap) return;
+        var pesan = prompt('Tulis pesan gift untuk Pak RT:');
+        if (pesan && pesan.trim()) {
+          lap.gift = pesan.trim();
+          localStorage.setItem('laporanWarga', JSON.stringify(semua));
+          alert('Terima kasih! Gift Anda telah dikirim ke Pak RT.');
+          showHistory(); // refresh popup
+        }
+      }
+    });
+  </script>
+</body>
+</html>

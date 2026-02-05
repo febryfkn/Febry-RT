@@ -1,0 +1,106 @@
+<html>
+  <head>
+    <title>Login Sistem Laporan Warga</title>
+    <style>
+      body {
+        background: linear-gradient(135deg, #3498db 50%, #e74c3c 100%);
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Segoe UI', Arial, sans-serif;
+      }
+      .login-container {
+        background: rgba(255,255,255,0.95);
+        padding: 40px 32px;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        max-width: 350px;
+        width: 100%;
+        text-align: center;
+      }
+      h2 {
+        color: #e74c3c;
+        margin-bottom: 18px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #3498db;
+        font-weight: bold;
+      }
+      input, select {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 1em;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        font-size: 1em;
+        color: #fff;
+        background: linear-gradient(90deg, #3498db 60%, #e74c3c 100%);
+        border: none;
+        border-radius: 30px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        background: linear-gradient(90deg, #e74c3c 60%, #3498db 100%);
+      }
+      .error {
+        color: #e74c3c;
+        margin-bottom: 10px;
+        font-size: 0.95em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <h2>Login</h2>
+      <div id="errorMsg" class="error" style="display:none;"></div>
+      <form id="loginForm">
+        <label for="role">Login sebagai</label>
+        <select id="role" name="role" required>
+          <option value="warga">Warga</option>
+          <option value="admin">Admin</option>
+        </select>
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+        <button type="submit">Masuk</button>
+      </form>
+    </div>
+    <script>
+      document.getElementById('loginForm').onsubmit = function(e) {
+        e.preventDefault();
+        var role = document.getElementById('role').value;
+        var username = document.getElementById('username').value.trim();
+        var password = document.getElementById('password').value;
+        var errorMsg = document.getElementById('errorMsg');
+        // Admin: username=admin, password=admin123
+        // Warga: bebas, password=warga123
+        if(role==='admin' && username==='admin' && password==='admin123') {
+          localStorage.setItem('loginRole','admin');
+          localStorage.setItem('username','admin');
+          window.location.href='index.html';
+        } else if(role==='warga' && username!=='' && password==='warga123') {
+          localStorage.setItem('loginRole','warga');
+          localStorage.setItem('username',username);
+          window.location.href='index.html';
+        } else {
+          errorMsg.textContent = 'Username atau password salah!';
+          errorMsg.style.display = 'block';
+        }
+      }
+    </script>
+  </body>
+</html>
